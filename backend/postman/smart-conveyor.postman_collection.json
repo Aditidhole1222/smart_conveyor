@@ -1,0 +1,185 @@
+{
+  "info": {
+    "name": "Smart Conveyor API",
+    "_postman_id": "d7c6a2b8-3f2a-4b2f-9a6f-1e2a8b4c9d3e",
+    "description": "Postman collection for Smart Conveyor backend (local testing)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000",
+      "type": "string"
+    },
+    {
+      "key": "authToken",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"password\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  var json = pm.response.json();",
+                  "  var token = json.token || json.accessToken || json.data?.token || json.data?.accessToken || '';",
+                  "  if (token) pm.environment.set('authToken', token);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Register (admin only)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"newuser\",\n  \"password\": \"secret123\",\n  \"name\": \"New User\",\n  \"email\": \"newuser@example.com\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/register",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "register"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Profile",
+      "item": [
+        {
+          "name": "Get Profile",
+          "request": {
+            "method": "GET",
+            "header": [ { "key": "Authorization", "value": "Bearer {{authToken}}" } ],
+            "url": { "raw": "{{baseUrl}}/auth/profile", "host":["{{baseUrl}}"], "path":["auth","profile"] }
+          }
+        },
+        {
+          "name": "Update Profile",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Updated Name\",\n  \"email\": \"updated@example.com\"\n}" },
+            "url": { "raw": "{{baseUrl}}/auth/profile", "host":["{{baseUrl}}"], "path":["auth","profile"] }
+          }
+        },
+        {
+          "name": "Change Password",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{authToken}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"currentPassword\": \"oldpass\",\n  \"newPassword\": \"newpass123\"\n}" },
+            "url": { "raw": "{{baseUrl}}/auth/change-password", "host":["{{baseUrl}}"], "path":["auth","change-password"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Conveyors",
+      "item": [
+        {
+          "name": "List Conveyors",
+          "request": { "method": "GET", "header":[{ "key":"Authorization","value":"Bearer {{authToken}}" }], "url": { "raw": "{{baseUrl}}/conveyors", "host":["{{baseUrl}}"], "path":["conveyors"] } }
+        },
+        {
+          "name": "Get Conveyor",
+          "request": { "method": "GET", "header":[{ "key":"Authorization","value":"Bearer {{authToken}}" }], "url": { "raw": "{{baseUrl}}/conveyors/C001", "host":["{{baseUrl}}"], "path":["conveyors","C001"] } }
+        },
+        {
+          "name": "Create Conveyor",
+          "request": {
+            "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{authToken}}" } ],
+            "body": { "mode": "raw", "raw": "{\n  \"id\": \"C001\",\n  \"name\": \"Line 1\",\n  \"location\": \"Factory A\"\n}" },
+            "url": { "raw": "{{baseUrl}}/conveyors", "host":["{{baseUrl}}"], "path":["conveyors"] }
+          }
+        },
+        {
+          "name": "Update Conveyor",
+          "request": {
+            "method": "PUT",
+            "header": [ { "key":"Content-Type","value":"application/json" }, { "key":"Authorization","value":"Bearer {{authToken}}" } ],
+            "body": { "mode":"raw", "raw": "{\n  \"name\": \"Line 1 - Updated\",\n  \"location\": \"Factory B\"\n}" },
+            "url": { "raw": "{{baseUrl}}/conveyors/C001", "host":["{{baseUrl}}"], "path":["conveyors","C001"] }
+          }
+        },
+        {
+          "name": "Toggle Conveyor",
+          "request": { "method": "PATCH", "header":[{ "key":"Authorization","value":"Bearer {{authToken}}" }], "url": { "raw": "{{baseUrl}}/conveyors/C001/toggle", "host":["{{baseUrl}}"], "path":["conveyors","C001","toggle"] } }
+        },
+        {
+          "name": "Delete Conveyor",
+          "request": { "method": "DELETE", "header":[{ "key":"Authorization","value":"Bearer {{authToken}}" }], "url": { "raw": "{{baseUrl}}/conveyors/C001", "host":["{{baseUrl}}"], "path":["conveyors","C001"] } }
+        }
+      ]
+    },
+    {
+      "name": "Faults",
+      "item": [
+        { "name": "List Faults", "request": { "method":"GET", "header":[{ "key":"Authorization","value":"Bearer {{authToken}}" }], "url": { "raw":"{{baseUrl}}/faults", "host":["{{baseUrl}}"], "path":["faults"] } } },
+        {
+          "name": "Create Fault",
+          "request": {
+            "method": "POST",
+            "header": [ { "key":"Content-Type","value":"application/json" }, { "key":"Authorization","value":"Bearer {{authToken}}" } ],
+            "body": { "mode":"raw", "raw": "{\n  \"conveyor_id\": \"C001\",\n  \"fault_type\": \"Motor Failure\",\n  \"severity\": \"High\"\n}" },
+            "url": { "raw":"{{baseUrl}}/faults", "host":["{{baseUrl}}"], "path":["faults"] }
+          }
+        },
+        {
+          "name": "Update Fault Status",
+          "request": {
+            "method": "PATCH",
+            "header": [ { "key":"Content-Type","value":"application/json" }, { "key":"Authorization","value":"Bearer {{authToken}}" } ],
+            "body": { "mode":"raw", "raw": "{\n  \"status\": \"In Progress\"\n}" },
+            "url": { "raw":"{{baseUrl}}/faults/1/status", "host":["{{baseUrl}}"], "path":["faults","1","status"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reports",
+      "item": [
+        { "name": "Dashboard Stats", "request": { "method":"GET", "header":[{ "key":"Authorization","value":"Bearer {{authToken}}" }], "url": { "raw":"{{baseUrl}}/reports/dashboard", "host":["{{baseUrl}}"], "path":["reports","dashboard"] } } }
+      ]
+    }
+  ]
+}
